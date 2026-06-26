@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load form_tags %}
+
+{% block title %}Регистрация - ServiceDesk{% endblock %}
+
+{% block content %}
+<div class="auth-panel">
+    <h1 class="h3 mb-3">Регистрация пользователя</h1>
+    <form method="post" class="card card-body shadow-sm">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field|add_class:"form-control" }}
+                {% for error in field.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+    </form>
+</div>
+{% endblock %}

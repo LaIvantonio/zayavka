@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Заявки - ServiceDesk{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap">
+    <div>
+        <h1 class="h3 mb-1">Заявки</h1>
+        <p class="text-muted mb-0">{% if user.is_staff %}Все обращения службы поддержки{% else %}Ваши обращения{% endif %}</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'ticket_create' %}">Создать заявку</a>
+</div>
+
+<form method="get" class="filters">
+    <select class="form-select" name="status">
+        <option value="">Все статусы</option>
+        {% for value, label in statuses %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select class="form-select" name="category">
+        <option value="">Все категории</option>
+        {% for category in categories %}
+            <option value="{{ category.id }}" {% if filters.category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <select class="form-select" name="priority">
+        <option value="">Любой приоритет</option>
+        {% for value, label in priorities %}
+            <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    {% if user.is_staff %}
+        <select class="form-select" name="assignee">
+            <option value="">Любой исполнитель</option>
+            {% for staff in staff_users %}
+                <option value="{{ staff.id }}" {% if filters.assignee == staff.id|stringformat:"s" %}selected{% endif %}>{{ staff.username }}</option>
+            {% endfor %}
+        </select>
+    {% endif %}
+    <button class="btn btn-outline-primary" type="submit">Фильтровать</button>
+    <a class="btn btn-outline-secondary" href="{% url 'ticket_list' %}">Сбросить</a>
+</form>
+
+<div class="table-responsive shadow-sm rounded bg-white">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+        <tr>
+            <th>№</th>
+            <th>Тема</th>
+            <th>Категория</th>
+            <th>Приоритет</th>
+            <th>Статус</th>
+            <th>Автор</th>
+            <th>Исполнитель</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for ticket in tickets %}
+            <tr>
+                <td>#{{ ticket.id }}</td>
+                <td>{{ ticket.title }}</td>
+                <td>{{ ticket.category.name }}</td>
+                <td><span class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span></td>
+                <td><span class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</span></td>
+                <td>{{ ticket.author.username }}</td>
+                <td>{{ ticket.assignee.username|default:"-" }}</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ ticket.get_absolute_url }}">Подробнее</a></td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-muted py-4">Заявки не найдены</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

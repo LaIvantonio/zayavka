@@ -1,0 +1,156 @@
+:root {
+    --desk-blue: #2563eb;
+    --desk-teal: #0f766e;
+    --desk-ink: #172033;
+    --desk-soft: #f5f7fb;
+}
+
+body {
+    background: var(--desk-soft);
+    color: var(--desk-ink);
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, .8fr);
+    gap: 2rem;
+    align-items: center;
+    min-height: 58vh;
+}
+
+.hero h1 {
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    font-weight: 800;
+}
+
+.stats-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: .5rem;
+    padding: 1.25rem;
+    box-shadow: 0 .5rem 1.5rem rgba(23, 32, 51, .08);
+}
+
+.stat-card span {
+    display: block;
+    color: #64748b;
+}
+
+.stat-card strong {
+    font-size: 2rem;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(150px, 1fr)) auto;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.auth-panel,
+.form-panel {
+    max-width: 720px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 1rem;
+}
+
+.ticket-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.ticket-meta span {
+    display: block;
+    color: #64748b;
+    font-size: .875rem;
+}
+
+.preline {
+    white-space: pre-line;
+}
+
+.comments {
+    display: grid;
+    gap: .75rem;
+}
+
+.comment {
+    background: #fff;
+    border-left: 4px solid var(--desk-teal);
+    border-radius: .5rem;
+    padding: 1rem;
+    box-shadow: 0 .35rem 1rem rgba(23, 32, 51, .06);
+}
+
+.badge {
+    font-weight: 600;
+}
+
+.status-new {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status-in_progress {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.status-waiting {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-done,
+.status-closed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.priority-low {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.priority-normal {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.priority-high {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.priority-critical {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+@media (max-width: 992px) {
+    .hero,
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .filters,
+    .ticket-meta {
+        grid-template-columns: 1fr;
+    }
+}

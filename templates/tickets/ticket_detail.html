@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load form_tags %}
+
+{% block title %}Заявка #{{ ticket.id }} - ServiceDesk{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-3">
+    <div>
+        <h1 class="h3 mb-1">#{{ ticket.id }} {{ ticket.title }}</h1>
+        <p class="text-muted mb-0">Создана {{ ticket.created_at|date:"d.m.Y H:i" }} пользователем {{ ticket.author.username }}</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'ticket_list' %}">К списку</a>
+</div>
+
+<div class="detail-grid">
+    <section class="card card-body shadow-sm">
+        <div class="ticket-meta">
+            <div><span>Статус</span><strong class="badge status-{{ ticket.status }}">{{ ticket.get_status_display }}</strong></div>
+            <div><span>Приоритет</span><strong class="badge priority-{{ ticket.priority }}">{{ ticket.get_priority_display }}</strong></div>
+            <div><span>Категория</span><strong>{{ ticket.category.name }}</strong></div>
+            <div><span>Оборудование</span><strong>{{ ticket.equipment|default:"Не указано" }}</strong></div>
+            <div><span>Исполнитель</span><strong>{{ ticket.assignee.username|default:"Не назначен" }}</strong></div>
+        </div>
+        <hr>
+        <h2 class="h5">Описание проблемы</h2>
+        <p class="preline mb-0">{{ ticket.description }}</p>
+    </section>
+
+    {% if user.is_staff %}
+        <aside class="card card-body shadow-sm">
+            <h2 class="h5">Управление</h2>
+            {% if not ticket.assignee %}
+                <form method="post" class="mb-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="accept">
+                    <button class="btn btn-success w-100" type="submit">Принять в работу</button>
+                </form>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update">
+                {% for field in staff_form %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field|add_class:"form-select" }}
+                    </div>
+                {% endfor %}
+                <button class="btn btn-primary w-100" type="submit">Обновить</button>
+            </form>
+        </aside>
+    {% endif %}
+</div>
+
+<section class="mt-4">
+    <h2 class="h4">История работы</h2>
+    <div class="comments">
+        {% for comment in comments %}
+            <article class="comment">
+                <div class="d-flex justify-content-between gap-3">
+                    <strong>{{ comment.author.username }}</strong>
+                    <span class="text-muted small">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+                {% if comment.is_internal %}<span class="badge text-bg-secondary mb-2">служебный</span>{% endif %}
+                <p class="preline mb-0">{{ comment.text }}</p>
+            </article>
+        {% empty %}
+            <p class="text-muted">Комментариев пока нет.</p>
+        {% endfor %}
+    </div>
+
+    <form method="post" class="card card-body shadow-sm mt-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="comment">
+        {% for field in comment_form %}
+            <div class="mb-3 {% if field.field.widget.input_type == 'checkbox' %}form-check{% endif %}">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                    {{ field|add_class:"form-check-input" }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% else %}
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field|add_class:"form-control" }}
+                {% endif %}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Добавить комментарий</button>
+    </form>
+</section>
+{% endblock %}
